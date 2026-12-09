@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DompetKu">
+<meta name="theme-color" content="#09090B">
+<title>DompetKu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        lime: '#A3E635', violet: '#8B5CF6', coral: '#F43F5E', cyan: '#22D3EE', amber: '#FBBF24', obs: '#09090B',
+        ink: 'rgb(var(--ink) / <alpha-value>)',
+        sur: 'rgb(var(--sur) / <alpha-value>)',
+        mut: 'rgb(var(--mut) / <alpha-value>)'
+      },
+      fontFamily: { display: ['"Space Grotesk"', 'sans-serif'], body: ['"Plus Jakarta Sans"', 'sans-serif'] }
+    }
+  }
+};
+</script>
+<script src="https://unpkg.com/lucide@0.383.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<style>
+:root { --bg: 244 244 247; --sur: 255 255 255; --ink: 24 24 27; --mut: 100 100 110; }
+.dark { --bg: 9 9 11; --sur: 20 20 26; --ink: 250 250 250; --mut: 161 161 170; }
+html, body { min-height: 100%; }
+body { background: rgb(var(--bg)); color: rgb(var(--ink)); font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+.font-display { font-family: 'Space Grotesk', sans-serif; }
+.card { background: rgb(var(--sur) / .6); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid rgb(var(--ink) / .1); border-radius: 1.75rem; }
+.input { width: 100%; background: rgb(var(--ink) / .05); border: 1px solid rgb(var(--ink) / .1); border-radius: 9999px; padding: .85rem 1.1rem; outline: none; color: inherit; font-size: .95rem; transition: all .2s; }
+.input:focus { border-color: #A3E635; box-shadow: 0 0 0 4px rgba(163,230,53,.15); }
+.btn-lime { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; background: #A3E635; color: #09090B; font-family: 'Space Grotesk', sans-serif; font-weight: 700; border-radius: 9999px; padding: .9rem 1.2rem; box-shadow: 0 0 24px rgba(163,230,53,.35); transition: transform .2s; }
+.btn-lime:active { transform: scale(.96); }
+.icon-btn { width: 2.6rem; height: 2.6rem; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; background: rgb(var(--ink) / .07); border: 1px solid rgb(var(--ink) / .1); flex: none; }
+.icon-btn svg { width: 1.1rem; height: 1.1rem; }
+.pill { padding: .5rem 1rem; border-radius: 9999px; font-size: .8rem; font-weight: 700; border: 1px solid rgb(var(--ink) / .12); background: rgb(var(--ink) / .04); color: rgb(var(--mut)); white-space: nowrap; }
+.pill-on { background: #A3E635; color: #09090B; border-color: transparent; }
+.row { display: flex; align-items: center; gap: .75rem; width: 100%; padding: 1rem 1.25rem; font-weight: 600; text-align: left; }
+.row svg { color: #A3E635; width: 1.1rem; height: 1.1rem; flex: none; }
+.nav-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 3.5rem; font-size: 11px; font-weight: 600; color: rgb(var(--mut)); transition: color .2s; }
+.nav-btn svg { width: 1.35rem; height: 1.35rem; }
+.nav-btn.on { color: #A3E635; }
+.nav-btn.on svg { filter: drop-shadow(0 0 6px #A3E635); }
+.holo { position: relative; overflow: hidden; color: #fff; border-radius: 2rem; background: radial-gradient(circle at 15% 20%, rgba(139,92,246,.95), transparent 50%), radial-gradient(circle at 90% 25%, rgba(163,230,53,.75), transparent 45%), radial-gradient(circle at 50% 110%, rgba(34,211,238,.65), transparent 55%), #14141A; box-shadow: 0 25px 60px -15px rgba(139,92,246,.45); }
+.holo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.18) 45%, transparent 60%); background-size: 250% 100%; animation: sheen 6s ease-in-out infinite; pointer-events: none; }
+@keyframes sheen { 0%,100% { background-position: 120% 0; } 50% { background-position: -40% 0; } }
+.blob { position: absolute; border-radius: 9999px; filter: blur(80px); opacity: .55; pointer-events: none; animation: blob var(--bd, 16s) ease-in-out infinite alternate; }
+@keyframes blob { 0% { transform: translate(0,0) scale(1); } 50% { transform: translate(40px,-30px) scale(1.25); } 100% { transform: translate(-30px,40px) scale(.85); } }
+.floaty { position: absolute; width: 4rem; height: 4rem; display: flex; align-items: center; justify-content: center; font-size: 2rem; border-radius: 1.25rem; background: linear-gradient(145deg, rgba(255,255,255,.22), rgba(255,255,255,.03)); border: 1px solid rgba(255,255,255,.25); box-shadow: inset 0 2px 8px rgba(255,255,255,.35), 0 20px 40px rgba(0,0,0,.35); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); animation: floaty var(--d, 6s) ease-in-out infinite; animation-delay: var(--dl, 0s); pointer-events: none; }
+@keyframes floaty { 0%,100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-28px) rotate(8deg); } }
+.shimmer { position: relative; border-radius: 2rem; padding: 1.5px; overflow: hidden; isolation: isolate; box-shadow: 0 0 40px rgba(139,92,246,.25); }
+.shimmer::before { content: ''; position: absolute; inset: -50%; background: conic-gradient(from 0deg, transparent 0 260deg, #A3E635 300deg, #8B5CF6 330deg, #22D3EE 350deg, transparent 360deg); animation: spin 5s linear infinite; z-index: -1; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.shimmer .inner { position: relative; z-index: 1; border-radius: calc(2rem - 1.5px); background: rgb(var(--sur) / .85); backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px); }
+.pop { animation: pop .7s cubic-bezier(.34,1.56,.64,1); }
+@keyframes pop { from { opacity: 0; transform: translateY(16px) scale(.94); } to { opacity: 1; transform: none; } }
+.shake { animation: shake .4s; }
+@keyframes shake { 20%,60% { transform: translateX(-8px); } 40%,80% { transform: translateX(8px); } }
+.pdot { width: .9rem; height: .9rem; border-radius: 9999px; border: 1.5px solid rgb(var(--ink) / .25); transition: all .25s cubic-bezier(.34,1.56,.64,1); }
+.pdot.on { background: #A3E635; border-color: #A3E635; box-shadow: 0 0 14px #A3E635; transform: scale(1.25); }
+.toast-in { animation: tin .45s cubic-bezier(.34,1.56,.64,1); }
+@keyframes tin { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: none; } }
+.sheet-panel { transition: transform .5s cubic-bezier(.34,1.56,.64,1); }
+</style>
+</head>
+<body class="min-h-[100dvh] relative overflow-x-hidden">
+
+<!-- Background aurora (global) -->
+<div class="fixed inset-0 -z-0 overflow-hidden pointer-events-none" style="opacity:.35">
+  <div class="blob" style="width:320px;height:320px;top:-80px;left:-60px;background:#8B5CF6;--bd:18s"></div>
+  <div class="blob" style="width:260px;height:260px;bottom:-60px;right:-40px;background:#A3E635;--bd:14s"></div>
+</div>
+
+<!-- ============ AUTH ============ -->
+<section id="auth" class="min-h-[100dvh] relative flex items-center justify-center p-5 overflow-hidden">
+  <div class="absolute inset-0 pointer-events-none overflow-hidden">
+    <div class="blob" style="width:340px;height:340px;top:-90px;left:-80px;background:#8B5CF6;--bd:15s"></div>
+    <div class="blob" style="width:300px;height:300px;top:35%;right:-100px;background:#A3E635;--bd:19s;opacity:.4"></div>
+    <div class="blob" style="width:320px;height:320px;bottom:-100px;left:10%;background:#22D3EE;--bd:13s;opacity:.45"></div>
+    <div class="floaty" style="top:12%;left:8%;--d:7s">💸</div>
+    <div class="floaty" style="top:22%;right:6%;--d:5s;--dl:-2s">✨</div>
+    <div class="floaty" style="bottom:20%;left:6%;--d:8s;--dl:-4s">📈</div>
+    <div class="floaty" style="bottom:12%;right:10%;--d:6s;--dl:-1s">💳</div>
+  </div>
+
+  <button data-act="theme" class="icon-btn absolute top-5 right-5 z-20" aria-label="Ganti tema"><i data-lucide="moon"></i></button>
+
+  <div class="w-full max-w-sm relative z-10">
+    <div class="text-center mb-6">
+      <div class="font-display text-4xl font-bold tracking-tight"><span class="text-lime">Dompet</span>Ku 💸</div>
+      <p class="text-mut text-sm mt-1">Dompet Aman, Vibes Nyaman</p>
+    </div>
+    <div class="shimmer"><div class="inner p-6" id="authCard"></div></div>
+    <div class="flex justify-center gap-2 mt-5 flex-wrap">
+      <button data-act="export" class="pill">⬇ Backup JSON</button>
+      <button data-act="importPick" class="pill">⬆ Restore JSON</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<main id="app" class="hidden relative z-10 max-w-md mx-auto px-5 pt-[calc(env(safe-area-inset-top)+22px)] pb-40 min-h-[100dvh]">
+  <div id="view"></div>
+</main>
+
+<nav id="nav" class="hidden fixed bottom-0 left-0 right-0 z-40 max-w-md mx-auto px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3">
+  <div class="card relative flex items-center justify-between px-3 py-2.5 !rounded-[2rem] backdrop-blur-2xl">
+    <button data-act="go" data-v="home" class="nav-btn"><i data-lucide="home"></i>Beranda</button>
+    <button data-act="go" data-v="mutasi" class="nav-btn"><i data-lucide="list"></i>Mutasi</button>
+    <button data-act="addtx" class="relative -mt-10 w-16 h-16 rounded-full bg-lime text-obs flex items-center justify-center shadow-[0_0_30px_rgba(163,230,53,.6)] active:scale-90 transition" aria-label="Tambah transaksi"><i data-lucide="plus" class="w-8 h-8"></i></button>
+    <button data-act="go" data-v="goals" class="nav-btn"><i data-lucide="target"></i>Goals</button>
+    <button data-act="go" data-v="analisis" class="nav-btn"><i data-lucide="pie-chart"></i>Analisis</button>
+  </div>
+</nav>
+
+<!-- Sheet (modal bawah) -->
+<div id="sheet" class="fixed inset-0 z-[60] hidden">
+  <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" data-act="close"></div>
+  <div id="sheetPanel" class="sheet-panel absolute bottom-0 left-0 right-0 mx-auto max-w-md max-h-[90dvh] overflow-y-auto rounded-t-[2rem] bg-sur border-t border-ink/10 p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] translate-y-full">
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
+<div id="toasts" class="fixed top-6 left-0 right-0 z-[90] flex flex-col items-center gap-2 pointer-events-none"></div>
+<input id="importFile" type="file" accept="application/json,.json" class="hidden">
+
+<script>
+/* ================= UTIL ================= */
+const $ = s => document.querySelector(s);
+const nf = new Intl.NumberFormat('id-ID');
+const rp = n => 'Rp ' + nf.format(Math.round(n || 0));
+const num = s => parseInt(String(s).replace(/\D/g, ''), 10) || 0;
+const p2 = n => String(n).padStart(2, '0');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const dStr = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+const ymOf = d => dStr(d).slice(0, 7);
+const thisYm = () => ymOf(new Date());
+const fmtDate = s => new Date(s + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+const icons = () => { if (window.lucide) lucide.createIcons(); };
+const emptyState = t => `<div class="card p-8 text-center text-mut text-sm">${t}</div>`;
+
+const CATS = [
+  { n: 'Jajan & Kopi', i: 'coffee', c: '#F59E0B' },
+  { n: 'Transport', i: 'bike', c: '#38BDF8' },
+  { n: 'Orang Tua', i: 'heart', c: '#F43F5E' },
+  { n: 'Tabungan', i: 'piggy-bank', c: '#A3E635' },
+  { n: 'Tagihan & Kos', i: 'receipt', c: '#8B5CF6' },
+  { n: 'Checkout', i: 'shopping-bag', c: '#EC4899' },
+  { n: 'Nongkrong', i: 'beer', c: '#FB923C' },
+  { n: 'Gaji Bulanan', i: 'wallet', c: '#A3E635' },
+  { n: 'Side Hustle', i: 'zap', c: '#22D3EE' },
+  { n: 'Investasi', i: 'trending-up', c: '#34D399' }
+];
+const INCOME = ['Gaji Bulanan', 'Side Hustle', 'Investasi'];
+const catOf = n => CATS.find(c => c.n === n) || CATS[0];
+
+/* ================= STORAGE ================= */
+const ACC_KEY = 'dompetku_accounts_v1', SESS = 'dompetku_session';
+const UKEY = id => 'dompetku_user_' + id;
+let accounts = JSON.parse(localStorage.getItem(ACC_KEY) || '[]');
+let curId = null, D = null, view = 'home', authMode = accounts.length ? 'login' : 'reg';
+let hideBal = localStorage.getItem('dompetku_hide') === '1';
+let mutQ = '', mutType = 'all', charts = [];
+
+const defD = () => ({ salary: { amount: 0, day: 1, last: '' }, tx: [], budgets: {}, goals: [] });
+function load(id) {
+  try { return Object.assign(defD(), JSON.parse(localStorage.getItem(UKEY(id)) || 'null') || {}); }
+  catch (e) { return defD(); }
+}
+function save() {
+  D.tx.sort((a, b) => b.date.localeCompare(a.date));
+  localStorage.setItem(UKEY(curId), JSON.stringify(D));
+}
+function saveAccounts() { localStorage.setItem(ACC_KEY, JSON.stringify(accounts)); }
+const acc = () => accounts.find(a => a.id === curId);
+
+async function hashPin(pin) {
+  try {
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('dk:' + pin));
+    return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+  } catch (e) {
+    let h = 5381; for (const ch of 'dk:' + pin) h = ((h << 5) + h) + ch.charCodeAt(0);
+    return 'h' + (h >>> 0).toString(16);
+  }
+}
+
+/* ================= THEME / TOAST / SHEET ================= */
+function applyTheme(t) {
+  document.documentElement.classList.toggle('dark', t === 'dark');
+  localStorage.setItem('dompetku_theme', t);
+  document.querySelector('meta[name=theme-color]').content = t === 'dark' ? '#09090B' : '#F4F4F7';
+}
+const toggleTheme = () => applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+
+function toast(msg, tone = 'lime') {
+  const t = document.createElement('div');
+  t.className = 'toast-in px-5 py-3 rounded-full text-sm font-semibold shadow-2xl backdrop-blur-xl border border-ink/10 bg-sur/90';
+  t.innerHTML = `<span class="${tone === 'coral' ? 'text-coral' : 'text-lime'}">●</span> ${esc(msg)}`;
+  $('#toasts').appendChild(t);
+  setTimeout(() => { t.style.transition = 'opacity .3s'; t.style.opacity = 0; setTimeout(() => t.remove(), 300); }, 2200);
+}
+
+function openSheet(html) {
+  $('#sheetBody').innerHTML = html;
+  $('#sheet').classList.remove('hidden');
+  requestAnimationFrame(() => $('#sheetPanel').classList.remove('translate-y-full'));
+  icons();
+}
+function closeSheet() {
+  $('#sheetPanel').classList.add('translate-y-full');
+  setTimeout(() => $('#sheet').classList.add('hidden'), 350);
+}
+const sheetTitle = (t) => `<div class="flex justify-between items-center mb-5"><h3 class="font-display text-xl font-bold">${t}</h3><button class="icon-btn" data-act="close" aria-label="Tutup"><i data-lucide="x"></i></button></div>`;
+function moneyInput(el) { el.oninput = () => { const n = num(el.value); el.value = n ? rp(n) : ''; }; }
+
+function celebrate() {
+  if (window.confetti) {
+    confetti({ particleCount: 180, spread: 100, origin: { y: .55 }, colors: ['#A3E635', '#8B5CF6', '#F43F5E', '#22D3EE'] });
+    setTimeout(() => confetti({ particleCount: 90, angle: 60, spread: 70, origin: { x: 0, y: .7 } }), 250);
+    setTimeout(() => confetti({ particleCount: 90, angle: 120, spread: 70, origin: { x: 1, y: .7 } }), 400);
+  }
+  openSheet(`<div class="text-center py-4">
+    <div class="text-6xl mb-3" style="animation:floaty 3s ease-in-out infinite">🤑</div>
+    <h3 class="font-display text-2xl font-bold">Selamat gajihan bro!</h3>
+    <p class="text-mut mt-2">Saldo gaji bulanan berhasil ditambahkan.</p>
+    <button class="btn-lime w-full mt-6" data-act="close">Mantap, makasih 🙌</button></div>`);
+}
+
+/* ================= AUTH ================= */
+function renderAuth(prefName = '') {
+  const reg = authMode === 'reg';
+  $('#authCard').innerHTML = `
+    <div class="relative flex gap-1 p-1 rounded-full bg-ink/5 mb-6">
+      <div class="absolute top-1 bottom-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-lime transition-transform duration-700 ease-[cubic-bezier(.34,1.56,.64,1)] ${reg ? 'translate-x-full' : ''}"></div>
+      <button data-act="mode" data-v="login" class="relative z-10 flex-1 py-2.5 font-display font-bold text-sm transition-colors ${reg ? 'text-mut' : 'text-obs'}">Masuk Akun</button>
+      <button data-act="mode" data-v="reg" class="relative z-10 flex-1 py-2.5 font-display font-bold text-sm transition-colors ${reg ? 'text-obs' : 'text-mut'}">Daftar Baru</button>
+    </div>
+    <div class="pop space-y-4">
+      <div>
+        <label class="text-xs font-bold text-mut ml-4">Nama Akun</label>
+        <input id="fName" class="input mt-1.5" maxlength="20" placeholder="misal: Jon" value="${esc(prefName)}" autocomplete="username">
+      </div>
+      <div>
+        <label class="text-xs font-bold text-mut ml-4">PIN 6 digit</label>
+        <div id="pinBox" class="relative mt-1.5 py-3.5 rounded-full bg-ink/5 border border-ink/10 cursor-text">
+          <div class="flex justify-center gap-3 pointer-events-none">${'<span class="pdot"></span>'.repeat(6)}</div>
+          <input id="fPin" type="tel" inputmode="numeric" maxlength="6" autocomplete="off" class="absolute inset-0 w-full h-full opacity-0 cursor-text">
+        </div>
+      </div>
+      ${reg ? `<div><label class="text-xs font-bold text-mut ml-4">Ulangi PIN</label>
+        <input id="fPin2" type="password" inputmode="numeric" maxlength="6" class="input mt-1.5 text-center tracking-[.5em]" placeholder="••••••"></div>` : ''}
+      <p id="authMsg" class="text-coral text-sm text-center min-h-[1.25rem] font-semibold"></p>
+      <button data-act="submit" class="btn-lime w-full text-base">${reg ? 'Gas Daftar 🚀' : 'Masuk Yuk ✨'}</button>
+      ${!reg && accounts.length ? `<div class="pt-2">
+        <p class="text-xs text-mut text-center mb-2.5">⚡ Quick Switch</p>
+        <div class="flex flex-wrap justify-center gap-2">${accounts.map(a => `<button data-act="quick" data-name="${esc(a.name)}" class="pill">👤 ${esc(a.name)}</button>`).join('')}</div>
+      </div>` : ''}
+    </div>`;
+  const p = $('#fPin');
+  const paint = () => document.querySelectorAll('.pdot').forEach((d, i) => d.classList.toggle('on', i < p.value.length));
+  p.addEventListener('input', () => { p.value = p.value.replace(/\D/g, '').slice(0, 6); paint(); });
+  p.addEventListener('keydown', e => { if (e.key === 'Enter') doAuth(); });
+  if (prefName) setTimeout(() => p.focus(), 50);
+  icons();
+}
+
+function authFail(m) {
+  $('#authMsg').textContent = m;
+  const c = $('#authCard'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
+}
+
+async function doAuth() {
+  const name = $('#fName').value.trim(), pin = $('#fPin').value;
+  if (!name) return authFail('Nama akun dulu dong 🙃');
+  if (!/^\d{6}$/.test(pin)) return authFail('PIN harus 6 digit angka ya');
+  const h = await hashPin(pin);
+  const found = accounts.find(a => a.name.toLowerCase() === name.toLowerCase());
+  if (authMode === 'login') {
+    if (!found) return authFail('Akun belum ada, daftar dulu yuk');
+    if (found.pin !== h) return authFail('PIN-nya salah, coba lagi');
+    return enter(found.id);
+  }
+  if (found) return authFail('Nama itu udah dipakai');
+  if ($('#fPin2').value !== pin) return authFail('PIN-nya beda, cek lagi');
+  const id = uid();
+  accounts.push({ id, name, pin: h, created: Date.now() });
+  saveAccounts();
+  localStorage.setItem(UKEY(id), JSON.stringify(defD()));
+  enter(id);
+  toast('Akun dibuat, welcome to the squad! 🎉');
+}
+
+function enter(id) {
+  curId = id; D = load(id);
+  localStorage.setItem(SESS, id);
+  $('#auth').classList.add('hidden');
+  $('#app').classList.remove('hidden');
+  $('#nav').classList.remove('hidden');
+  checkPayday(false);
+  go('home');
+}
+
+function logout() {
+  localStorage.removeItem(SESS);
+  curId = null; D = null; authMode = 'login';
+  closeSheet();
+  $('#app').classList.add('hidden');
+  $('#nav').classList.add('hidden');
+  $('#auth').classList.remove('hidden');
+  renderAuth();
+}
+
+/* ================= GAJIAN ================= */
+function checkPayday(manual) {
+  const s = D.salary, now = new Date(), ym = ymOf(now);
+  if (manual) {
+    if (!s.amount) return toast('Atur nominal gaji dulu ya', 'coral');
+  } else if (!s.amount || now.getDate() < s.day || s.last === ym) return;
+  D.tx.unshift({ id: uid(), type: 'in', amount: s.amount, category: 'Gaji Bulanan', note: 'Auto-gajian bulanan', date: dStr(now) });
+  s.last = ym;
+  save();
+  celebrate();
+  renderCurrent();
+}
+
+function openSalary() {
+  const s = D.salary;
+  openSheet(sheetTitle('Auto-Gajian Mode ⚡') + `
+    <p class="text-mut text-sm mb-4">Gaji bakal otomatis masuk tiap tanggal yang kamu pilih. Kosongkan nominal buat matiin.</p>
+    <label class="text-xs font-bold text-mut ml-4">Nominal gaji</label>
+    <input id="sAmt" inputmode="numeric" class="input mt-1.5 mb-4 text-center text-2xl font-display font-bold" placeholder="Rp 0" value="${s.amount ? rp(s.amount) : ''}">
+    <label class="text-xs font-bold text-mut ml-4">Tanggal gajian (1–28)</label>
+    <input id="sDay" type="number" min="1" max="28" class="input mt-1.5" value="${s.day}">
+    <button id="sSave" class="btn-lime w-full mt-6">Simpan Auto-Gajian</button>`);
+  moneyInput($('#sAmt'));
+  $('#sSave').onclick = () => {
+    const amount = num($('#sAmt').value);
+    const day = Math.min(28, Math.max(1, parseInt($('#sDay').value, 10) || 1));
+    const now = new Date(), ym = ymOf(now);
+    const pd = new Date(now.getFullYear(), now.getMonth() - 1, 1), prev = ymOf(pd);
+    const last = (s.last === ym || now.getDate() >= day) ? ym : prev;
+    D.salary = { amount, day, last: amount ? last : '' };
+    save(); closeSheet(); renderCurrent();
+    toast(amount ? 'Auto-Gajian Mode ON 🔥' : 'Auto-Gajian dimatikan', amount ? 'lime' : 'coral');
+  };
+}
+
+/* ================= TRANSAKSI ================= */
+const sumM = (type, ym) => D.tx.filter(t => t.type === type && t.date.slice(0, 7) === ym).reduce((s, t) => s + t.amount, 0);
+const spent = cat => D.tx.filter(t => t.type === 'out' && t.category === cat && t.date.slice(0, 7) === thisYm()).reduce((s, t) => s + t.amount, 0);
+const balance = () => D.tx.reduce((s, t) => s + (t.type === 'in' ? t.amount : -t.amount), 0);
+function monthOutCats() {
+  const m = {};
+  D.tx.forEach(t => { if (t.type === 'out' && t.date.slice(0, 7) === thisYm()) m[t.category] = (m[t.category] || 0) + t.amount; });
+  return Object.entries(m).sort((a, b) => b[1] - a[1]);
+}
+
+function openTxForm(id) {
+  const t = id ? D.tx.find(x => x.id === id) : null;
+  let type = t ? t.type : 'out', cat = t ? t.category : 'Jajan & Kopi', amt = t ? t.amount : 0;
+  openSheet(sheetTitle(t ? 'Edit Mutasi' : 'Catat Mutasi ✍️') + `
+    <div class="flex gap-1 p-1 rounded-full bg-ink/5 mb-4">
+      <button data-tt="out" class="flex-1 py-2 rounded-full font-bold text-sm">Keluar 💸</button>
+      <button data-tt="in" class="flex-1 py-2 rounded-full font-bold text-sm">Masuk 🤑</button>
+    </div>
+    <input id="txAmt" inputmode="numeric" placeholder="Rp 0" class="input text-center text-3xl font-display font-bold" value="${amt ? rp(amt) : ''}">
+    <div id="catGrid" class="grid grid-cols-3 gap-2 my-4"></div>
+    <input id="txNote" class="input" maxlength="40" placeholder="Catatan, misal: kopi kenangan 🧋" value="${esc(t ? t.note : '')}">
+    <input id="txDate" type="date" class="input mt-3" value="${t ? t.date : dStr(new Date())}">
+    <button id="txSave" class="btn-lime w-full mt-5">${t ? 'Simpan Perubahan' : 'Simpan 💾'}</button>
+    ${t ? '<button id="txDel" class="w-full mt-3 py-3 font-bold text-coral">Hapus mutasi</button>' : ''}`);
+
+  const paintType = () => {
+    document.querySelectorAll('[data-tt]').forEach(b => {
+      const on = b.dataset.tt === type;
+      b.className = `flex-1 py-2 rounded-full font-bold text-sm transition ${on ? (type === 'in' ? 'bg-lime text-obs' : 'bg-coral text-white') : 'text-mut'}`;
+    });
+    const list = CATS.filter(c => type === 'in' ? INCOME.includes(c.n) : !INCOME.includes(c.n));
+    if (!list.some(c => c.n === cat)) cat = list[0].n;
+    $('#catGrid').innerHTML = list.map(c => `<button data-cat="${esc(c.n)}" class="card p-2.5 flex flex-col items-center gap-1 text-[11px] font-semibold transition ${cat === c.n ? 'ring-2 ring-lime' : ''}" style="${cat === c.n ? 'background:' + c.c + '33' : ''}"><i data-lucide="${c.i}" style="color:${c.c}"></i>${esc(c.n)}</button>`).join('');
+    icons();
+  };
+  $('#sheetBody').onclick = e => {
+    const tt = e.target.closest('[data-tt]'), ct = e.target.closest('[data-cat]');
+    if (tt) { type = tt.dataset.tt; paintType(); }
+    if (ct) { cat = ct.dataset.cat; paintType(); }
+  };
+  const amtEl = $('#txAmt');
+  amtEl.oninput = () => { amt = num(amtEl.value); amtEl.value = amt ? rp(amt) : ''; };
+  $('#txSave').onclick = () => {
+    if (!amt) return toast('Nominalnya diisi dulu dong', 'coral');
+    const data = { type, amount: amt, category: cat, note: $('#txNote').value.trim(), date: $('#txDate').value || dStr(new Date()) };
+    if (t) Object.assign(t, data); else D.tx.unshift({ id: uid(), ...data });
+    save(); closeSheet(); renderCurrent(); toast('Mutasi tersimpan ✨');
+  };
+  if (t) $('#txDel').onclick = () => {
+    if (!confirm('Hapus mutasi ini?')) return;
+    D.tx = D.tx.filter(x => x.id !== t.id);
+    save(); closeSheet(); renderCurrent(); toast('Mutasi dihapus', 'coral');
+  };
+  paintType();
+}
+
+/* ================= BUDGET & GOALS ================= */
+function openBudget(cat) {
+  const cur = D.budgets[cat] || 0;
+  openSheet(sheetTitle(`Limit ${esc(cat)} 🎯`) + `
+    <p class="text-mut text-sm mb-4">Batas pengeluaran per bulan. Isi 0 untuk hapus limit.</p>
+    <input id="bAmt" inputmode="numeric" placeholder="Rp 0" class="input text-center text-2xl font-display font-bold" value="${cur ? rp(cur) : ''}">
+    <button id="bSave" class="btn-lime w-full mt-5">Simpan Limit</button>`);
+  moneyInput($('#bAmt'));
+  $('#bSave').onclick = () => {
+    const n = num($('#bAmt').value);
+    if (n) D.budgets[cat] = n; else delete D.budgets[cat];
+    save(); closeSheet(); renderCurrent(); toast('Limit disimpan 🎯');
+  };
+}
+
+function openGoal() {
+  openSheet(sheetTitle('Target Baru 🛟') + `
+    <input id="gName" class="input mb-3" maxlength="30" placeholder="misal: Dana Darurat, Upgrade HP">
+    <input id="gTarget" inputmode="numeric" class="input text-center text-2xl font-display font-bold" placeholder="Rp 0">
+    <button id="gSave" class="btn-lime w-full mt-5">Gas Target</button>`);
+  moneyInput($('#gTarget'));
+  $('#gSave').onclick = () => {
+    const name = $('#gName').value.trim(), target = num($('#gTarget').value);
+    if (!name || !target) return toast('Nama & target harus diisi', 'coral');
+    D.goals.push({ id: uid(), name, target, saved: 0 });
+    save(); closeSheet(); renderCurrent(); toast('Target dibuat, let\'s go! 🚀');
+  };
+}
+
+function openNabung(id) {
+  const g = D.goals.find(x => x.id === id); if (!g) return;
+  openSheet(sheetTitle(`Nabung ke ${esc(g.name)} 🐷`) + `
+    <p class="text-mut text-sm mb-4">Dicatat sebagai pengeluaran kategori Tabungan.</p>
+    <input id="nAmt" inputmode="numeric" placeholder="Rp 0" class="input text-center text-2xl font-display font-bold">
+    <button id="nSave" class="btn-lime w-full mt-5">+ Nabung</button>`);
+  moneyInput($('#nAmt'));
+  $('#nSave').onclick = () => {
+    const n = num($('#nAmt').value);
+    if (!n) return toast('Isi nominal dulu', 'coral');
+    D.tx.unshift({ id: uid(), type: 'out', amount: n, category: 'Tabungan', note: 'Nabung: ' + g.name, date: dStr(new Date()) });
+    g.saved += n;
+    save(); closeSheet(); renderCurrent();
+    if (g.saved >= g.target && window.confetti) confetti({ particleCount: 150, spread: 90, origin: { y: .6 } });
+    toast('Mantap, tabunganmu nambah! 💰');
+  };
+}
+
+/* ================= VIEWS ================= */
+const txItem = t => {
+  const c = catOf(t.category);
+  return `<button data-act="edittx" data-id="${t.id}" class="card w-full p-3.5 flex items-center gap-3 text-left mb-2 active:scale-[.98] transition">
+    <span class="w-11 h-11 rounded-2xl flex items-center justify-center flex-none" style="background:${c.c}22;color:${c.c}"><i data-lucide="${c.i}"></i></span>
+    <span class="flex-1 min-w-0"><span class="block font-semibold truncate">${esc(t.note || t.category)}</span>
+    <span class="block text-xs text-mut">${esc(t.category)} · ${fmtDate(t.date)}</span></span>
+    <span class="font-display font-bold whitespace-nowrap ${t.type === 'in' ? 'text-lime' : 'text-coral'}">${t.type === 'in' ? '+' : '-'}${rp(t.amount)}</span></button>`;
+};
+const bar = p => `<div class="h-2.5 rounded-full bg-ink/10 overflow-hidden"><div class="h-full rounded-full transition-all duration-700" style="width:${Math.min(p, 100)}%;background:${barColor(p)};box-shadow:0 0 12px ${barColor(p)}88"></div></div>`;
+const barColor = p => p > 100 ? '#F43F5E' : p >= 70 ? '#FBBF24' : '#A3E635';
+
+function renderHome() {
+  const bal = balance(), inM = sumM('in', thisYm()), outM = sumM('out', thisYm());
+  const s = D.salary;
+  const over = Object.keys(D.budgets).filter(c => spent(c) > D.budgets[c]).length;
+  const hideTxt = (t) => hideBal ? '•••••••' : t;
+  return `
+  <header class="flex items-center justify-between mb-5">
+    <div><p class="text-mut text-sm">No cap, atur cuanmu biar nggak boncos!</p>
+    <h1 class="font-display text-2xl font-bold">Hai, ${esc(acc().name)} 👋</h1></div>
+    <button data-act="go" data-v="akun" class="icon-btn" aria-label="Akun"><i data-lucide="user"></i></button>
+  </header>
+
+  <section class="holo p-6 mb-4">
+    <div class="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+    <div class="flex justify-between items-start relative z-10">
+      <div><p class="text-sm text-white/75">Saldo Utama</p>
+      <p class="font-display text-4xl font-bold mt-1 tracking-tight">${hideTxt(rp(bal))}</p></div>
+      <button data-act="eye" class="icon-btn !bg-white/15 !border-white/20" aria-label="Sembunyikan saldo"><i data-lucide="${hideBal ? 'eye-off' : 'eye'}"></i></button>
+    </div>
+    <div class="grid grid-cols-2 gap-3 mt-6 relative z-10">
+      <div class="rounded-2xl bg-black/25 p-3"><p class="text-xs text-white/75">↘ Cuan Masuk</p><p class="font-display font-bold text-lg text-lime">${hideTxt(rp(inM))}</p></div>
+      <div class="rounded-2xl bg-black/25 p-3"><p class="text-xs text-white/75">↗ Pengeluaran</p><p class="font-display font-bold text-lg text-[#FDA4AF]">${hideTxt(rp(outM))}</p></div>
+    </div>
+  </section>
+
+  <section class="grid grid-cols-2 gap-3 mb-6">
+    <div class="card col-span-2 p-5 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2"><span class="text-lime text-xs font-bold uppercase tracking-wider">${s.amount ? '● Auto-Gajian Mode' : '○ Auto-Gajian Off'}</span></div>
+        <p class="font-display font-bold text-lg mt-1">${s.amount ? rp(s.amount) + ' tiap tgl ' + s.day : 'Belum diatur'}</p>
+      </div>
+      <div class="flex flex-col gap-2 flex-none">
+        <button data-act="salary" class="btn-ghost text-xs">Atur Gaji</button>
+        <button data-act="simulate" class="pill pill-on text-xs">Simulasi Gajian</button>
+      </div>
+    </div>
+    <div class="card p-4">
+      <p class="text-xs text-mut">Status Dompet</p>
+      <p class="font-display font-bold mt-1 leading-snug">${over ? `${over} kategori jebol 💀` : 'Dompet Aman, Vibes Nyaman ✨'}</p>
+    </div>
+    <div class="card p-4">
+      <p class="text-xs text-mut">Mutasi Bulan Ini</p>
+      <p class="font-display font-bold text-2xl mt-1">${D.tx.filter(t => t.date.slice(0, 7) === thisYm()).length}<span class="text-sm text-mut"> trx</span></p>
+    </div>
+  </section>
+
+  <div class="flex justify-between items-center mb-3">
+    <h2 class="font-display font-bold">Mutasi Terbaru</h2>
+    <button data-act="go" data-v="mutasi" class="text-lime text-sm font-bold">Lihat semua →</button>
+  </div>
+  ${D.tx.length ? D.tx.slice(0, 4).map(txItem).join('') : emptyState('Belum ada mutasi nih. Yuk catat jajan pertamamu! 🧋')}`;
+}
+
+function renderMutasi() {
+  return `
+  <h1 class="font-display text-2xl font-bold mb-4">Mutasi</h1>
+  <input id="mutSearch" class="input mb-3" placeholder="Cari transaksi... 🔍" value="${esc(mutQ)}">
+  <div class="flex gap-2 mb-4 overflow-x-auto">
+    ${[['all', 'Semua'], ['in', 'Masuk'], ['out', 'Keluar']].map(([k, l]) => `<button data-act="mtype" data-v="${k}" class="pill ${mutType === k ? 'pill-on' : ''}">${l}</button>`).join('')}
+  </div>
+  <div id="mutList"></div>`;
+}
+function renderMutList() {
+  const el = $('#mutList'); if (!el) return;
+  const q = mutQ.toLowerCase();
+  const list = D.tx.filter(t => (mutType === 'all' || t.type === mutType) && (!q || (t.note + ' ' + t.category).toLowerCase().includes(q)));
+  el.innerHTML = list.length ? list.map(txItem).join('') : emptyState('Nggak ada mutasi yang cocok 🫠');
+  icons();
+}
+
+function renderGoals() {
+  const outCats = CATS.filter(c => !INCOME.includes(c.n));
+  return `
+  <h1 class="font-display text-2xl font-bold">Goals</h1>
+  <p class="text-mut text-sm mb-5">Budget bulanan & target nabung 🎯</p>
+  <h2 class="font-display font-bold mb-3">Limit Anggaran Bulanan</h2>
+  <div class="card p-4 space-y-4 mb-7">
+    ${outCats.map(c => {
+      const lim = D.budgets[c.n] || 0, sp = spent(c.n), p = lim ? sp / lim * 100 : 0;
+      return `<button data-act="budget" data-v="${esc(c.n)}" class="w-full text-left">
+        <div class="flex justify-between items-center mb-1.5 text-sm gap-2">
+          <span class="font-semibold flex items-center gap-2"><i data-lucide="${c.i}" class="w-4 h-4" style="color:${c.c}"></i>${esc(c.n)}</span>
+          <span class="text-mut text-xs">${lim ? rp(sp) + ' / ' + rp(lim) : 'Atur limit +'}</span></div>
+        ${lim ? bar(p) : ''}</button>`;
+    }).join('')}
+  </div>
+  <div class="flex justify-between items-center mb-3">
+    <h2 class="font-display font-bold">Target Tabungan</h2>
+    <button data-act="goalNew" class="pill pill-on">+ Target Baru</button>
+  </div>
+  <div class="space-y-3">
+    ${D.goals.length ? D.goals.map(g => {
+      const p = g.target ? g.saved / g.target * 100 : 0;
+      return `<div class="card p-4">
+        <div class="flex justify-between items-start mb-2 gap-2">
+          <div><p class="font-display font-bold">${esc(g.name)}</p><p class="text-xs text-mut">${rp(g.saved)} dari ${rp(g.target)}</p></div>
+          <button data-act="goalDel" data-id="${g.id}" class="icon-btn !w-8 !h-8" aria-label="Hapus target"><i data-lucide="trash-2"></i></button>
+        </div>
+        ${bar(p)}
+        <div class="flex justify-between items-center mt-3">
+          <span class="text-xs font-bold text-lime">${Math.min(100, Math.round(p))}% ${p >= 100 ? '🎉 Tercapai' : ''}</span>
+          <button data-act="nabung" data-id="${g.id}" class="btn-lime !py-2 !px-4 text-sm">+ Nabung</button>
+        </div></div>`;
+    }).join('') : emptyState('Belum ada target. Dana Darurat dulu yuk 🛟')}
+  </div>`;
+}
+
+function renderAnalisis() {
+  const has = monthOutCats().length;
+  return `
+  <h1 class="font-display text-2xl font-bold">Analisis</h1>
+  <p class="text-mut text-sm mb-5">Duit lo ke mana aja sih? 👀</p>
+  <div class="card p-5 mb-4">
+    <p class="font-display font-bold mb-3">Pengeluaran Bulan Ini</p>
+    <div class="h-64 relative">${has ? '<canvas id="cDonut"></canvas>' : emptyState('Belum ada pengeluaran bulan ini 🎉')}</div>
+  </div>
+  <div class="card p-5">
+    <p class="font-display font-bold mb-3">Masuk vs Keluar (6 bulan)</p>
+    <div class="h-64 relative"><canvas id="cBar"></canvas></div>
+  </div>`;
+}
+
+function drawCharts() {
+  charts.forEach(c => c.destroy()); charts = [];
+  if (!window.Chart) return;
+  Chart.defaults.color = '#A1A1AA';
+  Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+  const oc = monthOutCats();
+  if ($('#cDonut') && oc.length) {
+    charts.push(new Chart($('#cDonut'), {
+      type: 'doughnut',
+      data: { labels: oc.map(x => x[0]), datasets: [{ data: oc.map(x => x[1]), backgroundColor: oc.map(x => catOf(x[0]).c), borderWidth: 0 }] },
+      options: { maintainAspectRatio: false, cutout: '68%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, usePointStyle: true } }, tooltip: { callbacks: { label: c => ' ' + rp(c.raw) } } } }
+    }));
+  }
+  const labels = [], ins = [], outs = [];
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i);
+    const k = ymOf(d);
+    labels.push(d.toLocaleDateString('id-ID', { month: 'short' }));
+    ins.push(sumM('in', k)); outs.push(sumM('out', k));
+  }
+  charts.push(new Chart($('#cBar'), {
+    type: 'bar',
+    data: { labels, datasets: [
+      { label: 'Masuk', data: ins, backgroundColor: '#A3E635', borderRadius: 8 },
+      { label: 'Keluar', data: outs, backgroundColor: '#F43F5E', borderRadius: 8 }
+    ] },
+    options: { maintainAspectRatio: false, scales: { y: { ticks: { callback: v => nf.format(v) }, grid: { color: 'rgba(128,128,128,.12)' } }, x: { grid: { display: false } } }, plugins: { legend: { position: 'bottom' } } }
+  }));
+}
+
+function renderAkun() {
+  const a = acc(), n = D.tx.length;
+  const dark = document.documentElement.classList.contains('dark');
+  return `
+  <h1 class="font-display text-2xl font-bold mb-5">Akun</h1>
+  <div class="card p-5 flex items-center gap-4 mb-4">
+    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet to-lime flex items-center justify-center font-display font-bold text-obs text-xl flex-none">${esc(a.name[0].toUpperCase())}</div>
+    <div class="min-w-0"><p class="font-display font-bold text-lg truncate">${esc(a.name)}</p>
+    <p class="text-mut text-xs">${n} mutasi · gabung ${new Date(a.created).toLocaleDateString('id-ID')}</p></div>
+  </div>
+  <div class="card divide-y divide-ink/10 mb-4 overflow-hidden">
+    <button data-act="theme" class="row"><i data-lucide="moon"></i>Mode ${dark ? 'Terang ☀️' : 'Gelap 🌙'}</button>
+    <button data-act="export" class="row"><i data-lucide="download"></i>Backup JSON (Export)</button>
+    <button data-act="importPick" class="row"><i data-lucide="upload"></i>Restore JSON (Import)</button>
+    <button data-act="guide" class="row"><i data-lucide="smartphone"></i>Panduan Install ke Layar Utama</button>
+  </div>
+  <div class="card p-5 mb-4">
+    <p class="font-display font-bold mb-3">Akun Terdaftar</p>
+    <div class="space-y-2.5">${accounts.map(x => `
+      <div class="flex justify-between items-center text-sm">
+        <span>${esc(x.name)} ${x.id === curId ? '<span class="text-lime text-xs font-bold">· aktif</span>' : ''}</span>
+        ${x.id === curId ? '' : `<button data-act="quick" data-name="${esc(x.name)}" class="pill">Quick Switch</button>`}
+      </div>`).join('')}</div>
+  </div>
+  <button data-act="logout" class="w-full py-3.5 rounded-full border border-coral/50 text-coral font-bold">Keluar Akun</button>`;
+}
+
+const VIEWS = { home: renderHome, mutasi: renderMutasi, goals: renderGoals, analisis: renderAnalisis, akun: renderAkun };
+function renderCurrent() {
+  if (!D) return;
+  $('#view').innerHTML = VIEWS[view]();
+  if (view === 'mutasi') {
+    const s = $('#mutSearch');
+    s.oninput = () => { mutQ = s.value; renderMutList(); };
+    renderMutList();
+  }
+  if (view === 'analisis') drawCharts();
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('on', b.dataset.v === view));
+  icons();
+}
+function go(v) { view = v; renderCurrent(); window.scrollTo({ top: 0 }); }
+
+/* ================= BACKUP / RESTORE ================= */
+function exportBackup() {
+  if (curId) save();
+  const users = {};
+  accounts.forEach(a => users[a.id] = JSON.parse(localStorage.getItem(UKEY(a.id)) || 'null') || defD());
+  const blob = new Blob([JSON.stringify({ app: 'DompetKu', v: 1, exported: new Date().toISOString(), accounts, users }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'dompetku-backup-' + dStr(new Date()) + '.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast('Backup diunduh 💾');
+}
+
+function importFile(file) {
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    let d;
+    try {
+      d = JSON.parse(r.result);
+      if (d.app !== 'DompetKu' || !Array.isArray(d.accounts)) throw new Error('bad');
+    } catch (e) { return toast('File backup-nya nggak valid 😵', 'coral'); }
+    const clash = d.accounts.filter(a => accounts.some(x => x.id === a.id));
+    if (clash.length && !confirm(`${clash.length} akun sudah ada di HP ini. Datanya bakal ditimpa dari backup. Lanjut?`)) return;
+    d.accounts.forEach(a => {
+      const exIdx = accounts.findIndex(x => x.id === a.id || x.name.toLowerCase() === a.name.toLowerCase());
+      const rec = { id: a.id, name: a.name, pin: a.pin, created: a.created || Date.now() };
+      if (exIdx >= 0) { rec.id = accounts[exIdx].id; accounts[exIdx] = rec; } else accounts.push(rec);
+      localStorage.setItem(UKEY(rec.id), JSON.stringify((d.users && d.users[a.id]) || defD()));
+    });
+    saveAccounts();
+    toast('Restore sukses! Data balik lagi 🙌');
+    if (!curId) renderAuth(); else { D = load(curId); renderCurrent(); }
+  };
+  r.readAsText(file);
+}
+
+function openGuide() {
+  openSheet(sheetTitle('Pasang di Layar Utama 📲') + `
+    <div class="space-y-4 text-sm">
+      <div class="card p-4"><p class="font-bold mb-1">🤖 Android (Chrome)</p><p class="text-mut">Buka situs DompetKu → tap menu ⋮ di pojok kanan atas → pilih <b class="text-ink">Tambahkan ke layar utama</b> / <b class="text-ink">Install app</b>.</p></div>
+      <div class="card p-4"><p class="font-bold mb-1">🍎 iPhone (Safari)</p><p class="text-mut">Buka situs DompetKu → tap ikon <b class="text-ink">Share</b> ⬆ → pilih <b class="text-ink">Add to Home Screen</b> → Add.</p></div>
+      <p class="text-mut text-xs">Setelah terpasang, buka dari ikon DompetKu biar jalan full-screen tanpa bilah browser. Data tersimpan di HP ini, jadi bikin Backup JSON secara rutin ya.</p>
+    </div>`);
+}
+
+/* ================= PWA (manifest & service worker via Blob URL) ================= */
+function setupPWA() {
+  try {
+    const icon = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#09090B"/><text x="50%" y="56%" font-size="300" text-anchor="middle" dominant-baseline="middle">💸</text></svg>');
+    const manifest = { name: 'DompetKu', short_name: 'DompetKu', start_url: location.href.split('#')[0], scope: location.href.split('#')[0], display: 'standalone', background_color: '#09090B', theme_color: '#09090B', icons: [{ src: icon, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }] };
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+    document.head.appendChild(link);
+  } catch (e) { /* manifest opsional */ }
+
+  if ('serviceWorker' in navigator) {
+    const swCode = `self.addEventListener('install',e=>self.skipWaiting());
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open('dompetku-v1').then(ca=>ca.put(e.request,c));return r;}).catch(()=>caches.match(e.request)));});`;
+    try {
+      navigator.serviceWorker.register(URL.createObjectURL(new Blob([swCode], { type: 'text/javascript' }))).catch(() => { /* beberapa browser memblokir SW dari blob; app tetap bisa di-install */ });
+    } catch (e) { /* abaikan */ }
+  }
+}
+
+/* ================= EVENTS ================= */
+const ACT = {
+  mode: el => { authMode = el.dataset.v; renderAuth(); },
+  submit: () => doAuth(),
+  quick: el => { authMode = 'login'; if (!curId) renderAuth(el.dataset.name); else swap(el.dataset.name); },
+  theme: () => { toggleTheme(); renderCurrent(); },
+  eye: () => { hideBal = !hideBal; localStorage.setItem('dompetku_hide', hideBal ? '1' : '0'); renderCurrent(); },
+  go: el => go(el.dataset.v),
+  addtx: () => openTxForm(),
+  edittx: el => openTxForm(el.dataset.id),
+  mtype: el => { mutType = el.dataset.v; renderCurrent(); },
+  salary: () => openSalary(),
+  simulate: () => checkPayday(true),
+  budget: el => openBudget(el.dataset.v),
+  goalNew: () => openGoal(),
+  nabung: el => openNabung(el.dataset.id),
+  goalDel: el => { if (confirm('Hapus target ini?')) { D.goals = D.goals.filter(g => g.id !== el.dataset.id); save(); renderCurrent(); } },
+  close: () => closeSheet(),
+  export: () => exportBackup(),
+  importPick: () => $('#importFile').click(),
+  guide: () => openGuide(),
+  logout: () => logout()
+};
+function swap(name) { logout(); renderAuth(name); }
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (el && ACT[el.dataset.act]) ACT[el.dataset.act](el);
+});
+$('#importFile').addEventListener('change', e => { importFile(e.target.files[0]); e.target.value = ''; });
+
+/* ================= INIT ================= */
+applyTheme(localStorage.getItem('dompetku_theme') || 'dark');
+setupPWA();
+const sess = localStorage.getItem(SESS);
+if (sess && accounts.some(a => a.id === sess)) enter(sess);
+else renderAuth();
+</script>
+</body>
+</html>
